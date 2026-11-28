@@ -1,16 +1,16 @@
 Recent Changes
 ==============
 
-**9.1.3**
+**9.2.0**
+
+* Buglet: Avoid an extremely unlikely edge case in resolv-manager.
+
+  If the wireguard interface was ever a bridge port, then removing it 
+  from the bridge could be treated as wireguard shutting down. This is now fixed.
+
+**9.1.x**
 
 * Update README
-
-**9.1.2**
-
-* Manual and man page updates (no code change).
-
-**9.1.1**
-
 * Doc change: add thank you to `Claude (Anthropic) <https://claude.ai>`_
 
 **9.1.0**
@@ -79,21 +79,5 @@ Recent Changes
     to manage the resolv.conf files (cap_chown,cap_dac_override=ep)
 
 
-**8.1.0**
-
-* Bug fix for remote listening port.
-
-
 **older**
 
-* Update Documentation 
-
- * Now available on https://wg-client.readthedocs.io
-
-* GUI 
-  
-  * Migrate from PyQt6 to PySide6
-  * Fix some GUI related warnings
-
-    * Could not register app ID: Connection already associated with an application ID
-    * Trying to disable 0xNNN but 0x0 is focused

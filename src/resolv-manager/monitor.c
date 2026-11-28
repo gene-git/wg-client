@@ -474,6 +474,10 @@ static void handle_link_msg(Monitor *mon, Config *conf, const struct nlmsghdr *n
     }
 
     const struct ifinfomsg *ifi = NLMSG_DATA(nlh);
+    if (ifi->ifi_family != AF_UNSPEC) {          /* skip AF_BRIDGE port events */
+        return;
+    }
+
     const char *name = find_ifname(ifi, nlh->nlmsg_len - NLMSG_LENGTH(sizeof(*ifi)));
     if (!name || strcmp(name, conf->iface.name) != 0) {
         return;

@@ -119,8 +119,8 @@ There is a little gotcha to be aware of.
 The system may, at times, modify */etc/resolv.conf* removing the safety of the 
 VPN provided DNS servers to different ones. This also breaks LAN related services.
 
-Consequently, it is important to identify if this happens and deal with it.
-It is handled is by saving a copy of any new resolv.conf file and then restoring the 
+Consequently, it is important to identify when this occurs and deal with it appropriately.
+It is handled by saving a copy of any new resolv.conf file and then restoring the 
 one that should be used while wireguard is running. When wireguard shuts down 
 the standard resolv.conf is restored from the saved copy.
 
@@ -137,25 +137,27 @@ Taking care of this automatically and robustly is what *resolv-manager* does.
 
 resolv-manager ensures that DNS resolver file being used is the appropriate 
 one whether wireguard is running or not. This is done by keeping up to date copies
-if both resolv.conf file; one for wireguard running and one standard one.
+if both resolv.conf files; one to be used while wireguard running and the standard one
+to be restored when wireguard is shut down.
 
 When resolv-manager starts it makes a copy of the resolv.conf file to be used
-while wireuguard is running and adds a *tag* to that file that identifies it as
-the one to be used with the VPN up. It also saves a copy of the standard resolv.conf
+while wireuguard is running. It adds a *tag* to that file that identifies it as
+the one to be used with the VPN tunnel up. It also saves a copy of the standard resolv.conf
 so it can be restored when wireguard shuts down. These are saved to::
 
     /etc/resolv.conf.wg
     /etc/resolv.conf.saved
 
-With those in place *resolv-manager* then tracks of any changes in */etc/resolv.conf*.
-If that file changes, as discussed above, It saves that updated version of */etc/rsolv.conf* 
-and puts back the file that is used while wireguard is up.
+With those in place *resolv-manager* then watcges for any change in */etc/resolv.conf*.
+If that file changes, as discussed above, It then saves that updated version of */etc/rsolv.conf* 
+and puts back the file that required while wireguard is up. This way it keeps 
+the most recent standard version of the file to be restored when the tunnel is turned off.
 
-The one to use while wireguard is up is provided in::
+The one to use while wireguard tunnel is up is taken from::
 
     /etc/wg-client/wireguard-resolv.conf
 
-Be sure that this has the appropriate DNS server information.
+Be sure that this has the appropriate DNS server information while wireguard is up.
 
 resolv-manager watches this file as well, and if it changes then it is tagged, saved to
 */etc/resolv.conf.wg* and installed to */etc/resolv.conf*.  This feature gives admins
@@ -196,6 +198,10 @@ More information about resolv-manager is available in the man page::
 
     man wg-client-resolv-manageer
 
+resolv-manager uses inotify to watch files. This is extremely efficient as it is 
+done by requesting kernel to notify resolv-manager when files are changed. For more information
+please the man pages for *inotify_init* and *inotify_add_watch*.
+
 wg-client application
 =====================
 
@@ -227,10 +233,10 @@ GUI Usage
 
 The gui app can be run using the wg-client.desktop file and can be added
 to launchers in the usual way. For example in gnome simply search applications for wg-cliient
-and right click to pin the launcher. The gui is built on PyQt6 which in relies on Qt6.
+and right click to pin the launcher. The gui is built on PySide6 which in depends on Qt6.
 
-The gui has buttons to start and stop wireguard and a button to run ssh to set up the listener 
-on the host configured in the config file.
+The gui has buttons to start and stop wireguard and a button to run ssh to set up an ssh listener 
+on the vpn server.
 
 The gui should be left running while the vpn is in use. Pressing quit in the gui will shutdown wireguard
 and shutdown the ssh listener as well.
@@ -242,8 +248,9 @@ Non-User Wireguard Tunnels
 **important**
 
 Members of group wg-client can bring up and down any WireGuard interface whose name starts with 
-*w* (e.g. wgc, wg0, wg-home) and has a config in /etc/wireguard. Interfaces that users must not control, 
-such as server or site-to-site tunnels, should use a name that does not start with w (e.g. site0, srv-link).
+the letter *w* (e.g. wgc, wg0, wg-home) and which has a wireguard config in /etc/wireguard. 
+Interfaces that users should not control, such as server or site-to-site tunnels, should use a 
+name that does not start with w (e.g. site0, srv-link, dallas-1 etc).
 
 Renaming an interface means renaming /etc/wireguard/<name>.conf and, if used, the wg-quick@<name> systemd unit.
 
@@ -251,4 +258,4 @@ Coding
 ======
 
 Claude as been very helpful in analyzing and improving the code, especially  
-around potential security issues but also for handling errors and edge-cases.
+around potential security issues and error handling and edge-cases.

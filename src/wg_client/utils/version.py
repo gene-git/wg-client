@@ -3,8 +3,8 @@
 """
 Project wg-client
 """
-__version__ = "9.1.3"
-__date__ = "2026-11-24"
+__version__ = "9.2.0"
+__date__ = "2026-11-28"
 __reldev__ = "release"
 
 

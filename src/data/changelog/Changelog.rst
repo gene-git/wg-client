@@ -6,20 +6,30 @@ Tags
 
 .. code-block:: text
 
-	3.7.1 (2024-01-07) -> 9.1.3 (2026-11-24)
-	103 commits.
+	3.7.1 (2024-01-07) -> 9.2.0 (2026-11-28)
+	104 commits.
 
 Commits
 =======
 
 
-* 2026-11-24  : **9.1.3**
+* 2026-11-28  : **9.2.0**
+
+.. code-block:: text
+
+              - **9.2.0**
+                * Buglet: Avoid an extremely unlikely edge case in resolv-manager.
+            
+                  If the wireguard interface was ever a bridge port, then removing it
+                  from the bridge could be treated as wireguard shutting down. This is now fixed.
+
+* 2026-11-24  : **9.1.3, origin/master**
 
 .. code-block:: text
 
               - 9.1.3 - Update README
 
-* 2026-11-22  : **9.1.2, origin/master**
+* 2026-11-22  : **9.1.2**
 
 .. code-block:: text
 

@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>1. wg-client &mdash; wg-client 9.1.3
+  <title>1. wg-client &mdash; wg-client 9.2.0
  documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
@@ -15,7 +15,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=4d3e143f"></script>
+      <script src="_static/documentation_options.js?v=e8b940be"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/js/theme.js"></script>
@@ -199,8 +199,8 @@ routing, it is always desirable from a security standpoint.</p>
 <p>There is a little gotcha to be aware of.
 The system may, at times, modify <em>/etc/resolv.conf</em> removing the safety of the
 VPN provided DNS servers to different ones. This also breaks LAN related services.</p>
-<p>Consequently, it is important to identify if this happens and deal with it.
-It is handled is by saving a copy of any new resolv.conf file and then restoring the
+<p>Consequently, it is important to identify when this occurs and deal with it appropriately.
+It is handled by saving a copy of any new resolv.conf file and then restoring the
 one that should be used while wireguard is running. When wireguard shuts down
 the standard resolv.conf is restored from the saved copy.</p>
 <p>What causes this to happen?
@@ -213,23 +213,25 @@ nonetheless it is important to keep DNS properly managed.</p>
 <p>Taking care of this automatically and robustly is what <em>resolv-manager</em> does.</p>
 <p>resolv-manager ensures that DNS resolver file being used is the appropriate
 one whether wireguard is running or not. This is done by keeping up to date copies
-if both resolv.conf file; one for wireguard running and one standard one.</p>
+if both resolv.conf files; one to be used while wireguard running and the standard one
+to be restored when wireguard is shut down.</p>
 <p>When resolv-manager starts it makes a copy of the resolv.conf file to be used
-while wireuguard is running and adds a <em>tag</em> to that file that identifies it as
-the one to be used with the VPN up. It also saves a copy of the standard resolv.conf
+while wireuguard is running. It adds a <em>tag</em> to that file that identifies it as
+the one to be used with the VPN tunnel up. It also saves a copy of the standard resolv.conf
 so it can be restored when wireguard shuts down. These are saved to:</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>/etc/resolv.conf.wg
 /etc/resolv.conf.saved
 </pre></div>
 </div>
-<p>With those in place <em>resolv-manager</em> then tracks of any changes in <em>/etc/resolv.conf</em>.
-If that file changes, as discussed above, It saves that updated version of <em>/etc/rsolv.conf</em>
-and puts back the file that is used while wireguard is up.</p>
-<p>The one to use while wireguard is up is provided in:</p>
+<p>With those in place <em>resolv-manager</em> then watcges for any change in <em>/etc/resolv.conf</em>.
+If that file changes, as discussed above, It then saves that updated version of <em>/etc/rsolv.conf</em>
+and puts back the file that required while wireguard is up. This way it keeps
+the most recent standard version of the file to be restored when the tunnel is turned off.</p>
+<p>The one to use while wireguard tunnel is up is taken from:</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>/etc/wg-client/wireguard-resolv.conf
 </pre></div>
 </div>
-<p>Be sure that this has the appropriate DNS server information.</p>
+<p>Be sure that this has the appropriate DNS server information while wireguard is up.</p>
 <p>resolv-manager watches this file as well, and if it changes then it is tagged, saved to
 <em>/etc/resolv.conf.wg</em> and installed to <em>/etc/resolv.conf</em>.  This feature gives admins
 a simple way to modify the wireguard DNS servers live while the tunnel is up. Convenient
@@ -265,6 +267,9 @@ the letter <em>w</em> (e.g. wgc or wg0).</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>man wg-client-resolv-manageer
 </pre></div>
 </div>
+<p>resolv-manager uses inotify to watch files. This is extremely efficient as it is
+done by requesting kernel to notify resolv-manager when files are changed. For more information
+please the man pages for <em>inotify_init</em> and <em>inotify_add_watch</em>.</p>
 </section>
 <section id="wg-client-application">
 <h2><span class="section-number">1.6. </span>wg-client application<a class="headerlink" href="#wg-client-application" title="Link to this heading"></a></h2>
@@ -289,9 +294,9 @@ section <a class="reference internal" href="Options.html#options-sect"><span cla
 <h3><span class="section-number">1.7.1. </span>GUI Usage<a class="headerlink" href="#gui-usage" title="Link to this heading"></a></h3>
 <p>The gui app can be run using the wg-client.desktop file and can be added
 to launchers in the usual way. For example in gnome simply search applications for wg-cliient
-and right click to pin the launcher. The gui is built on PyQt6 which in relies on Qt6.</p>
-<p>The gui has buttons to start and stop wireguard and a button to run ssh to set up the listener
-on the host configured in the config file.</p>
+and right click to pin the launcher. The gui is built on PySide6 which in depends on Qt6.</p>
+<p>The gui has buttons to start and stop wireguard and a button to run ssh to set up an ssh listener
+on the vpn server.</p>
 <p>The gui should be left running while the vpn is in use. Pressing quit in the gui will shutdown wireguard
 and shutdown the ssh listener as well.</p>
 </section>
@@ -300,14 +305,15 @@ and shutdown the ssh listener as well.</p>
 <h2><span class="section-number">1.8. </span>Non-User Wireguard Tunnels<a class="headerlink" href="#non-user-wireguard-tunnels" title="Link to this heading"></a></h2>
 <p><strong>important</strong></p>
 <p>Members of group wg-client can bring up and down any WireGuard interface whose name starts with
-<em>w</em> (e.g. wgc, wg0, wg-home) and has a config in /etc/wireguard. Interfaces that users must not control,
-such as server or site-to-site tunnels, should use a name that does not start with w (e.g. site0, srv-link).</p>
+the letter <em>w</em> (e.g. wgc, wg0, wg-home) and which has a wireguard config in /etc/wireguard.
+Interfaces that users should not control, such as server or site-to-site tunnels, should use a
+name that does not start with w (e.g. site0, srv-link, dallas-1 etc).</p>
 <p>Renaming an interface means renaming /etc/wireguard/&lt;name&gt;.conf and, if used, the wg-quick&#64;&lt;name&gt; systemd unit.</p>
 </section>
 <section id="coding">
 <h2><span class="section-number">1.9. </span>Coding<a class="headerlink" href="#coding" title="Link to this heading"></a></h2>
 <p>Claude as been very helpful in analyzing and improving the code, especially
-around potential security issues but also for handling errors and edge-cases.</p>
+around potential security issues and error handling and edge-cases.</p>
 </section>
 </section>
 
