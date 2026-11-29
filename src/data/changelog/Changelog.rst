@@ -6,14 +6,20 @@ Tags
 
 .. code-block:: text
 
-	3.7.1 (2024-01-07) -> 9.2.0 (2026-11-28)
-	104 commits.
+	3.7.1 (2024-01-07) -> 9.3.0 (2026-11-29)
+	105 commits.
 
 Commits
 =======
 
 
-* 2026-11-28  : **9.2.0**
+* 2026-11-29  : **9.3.0**
+
+.. code-block:: text
+
+              - 9.3.0 Minor format changes in resolv-manager logs.
+
+* 2026-11-28  : **9.2.0, origin/master**
 
 .. code-block:: text
 
@@ -23,7 +29,7 @@ Commits
                   If the wireguard interface was ever a bridge port, then removing it
                   from the bridge could be treated as wireguard shutting down. This is now fixed.
 
-* 2026-11-24  : **9.1.3, origin/master**
+* 2026-11-24  : **9.1.3**
 
 .. code-block:: text
 

@@ -245,7 +245,7 @@ static int setup_inotify(Monitor *mon, Config *conf) {
 
     mon->ifd = inotify_init1(IN_CLOEXEC | IN_NONBLOCK);
     if (mon->ifd < 0) {
-        log_msg(opts, " inotify_init1 failed: %s", errno_str(errno));
+        log_msg(opts, "  ! inotify_init1 failed: %s", errno_str(errno));
         return -1;
     }
 
@@ -262,7 +262,7 @@ static int setup_inotify(Monitor *mon, Config *conf) {
     (void)caps_lower();
 
     if (mon->wd_etc < 0) {
-        log_msg(opts, " inotify watch %s failed: %s", conf->etc.path, errno_str(saved_errno));
+        log_msg(opts, "  ! inotify watch %s failed: %s", conf->etc.path, errno_str(saved_errno));
         return -1;
     }
 
@@ -280,7 +280,7 @@ static int setup_inotify(Monitor *mon, Config *conf) {
         (void)caps_lower();
 
         if (mon->wd_src < 0) {
-            log_msg(opts, " Warning: inotify watch %s failed: %s - changes to %s not applied until restart",
+            log_msg(opts, "  Warning: inotify watch %s failed: %s - changes to %s not applied until restart",
                     conf->wg_src.path, errno_str(saved_errno), conf->wg_src_name);
         }
     }
@@ -301,11 +301,11 @@ static void handle_etc_event(Monitor *mon, Config *conf, const struct inotify_ev
          * IN_CLOSE_WRITE once the writer is done.
          */
         if ((event->mask & (MASK_CHANGED | MASK_GONE)) != 0U) {
-            log_msg(opts, "  [etc] %s changed", conf->resolv.name);
+            log_msg(opts, "[etc] %s changed", conf->resolv.name);
             mon->need_install = true;
 
         } else if ((event->mask & IN_CREATE) != 0U && is_symlink_at(conf->etc.fd, conf->resolv.name) == 1) {
-            log_msg(opts, "  [etc] %s symlink created", conf->resolv.name);
+            log_msg(opts, "[etc] %s symlink created", conf->resolv.name);
             mon->need_install = true;
         }
         return;
@@ -318,11 +318,11 @@ static void handle_etc_event(Monitor *mon, Config *conf, const struct inotify_ev
          * settle delay: if it exists then, install it - else restore and exit.
          */
         if ((event->mask & MASK_GONE) != 0U) {
-            log_msg(opts, "  [etc] %s removed or renamed - checking after settle", conf->wg.name);
+            log_msg(opts, "[etc] %s removed or renamed - checking after settle", conf->wg.name);
             mon->need_install = true;
 
         } else if ((event->mask & MASK_CHANGED) != 0U) {
-            log_msg(opts, "  [etc] %s changed", conf->wg.name);
+            log_msg(opts, "[etc] %s changed", conf->wg.name);
             mon->need_install = true;
         }
     }
@@ -340,7 +340,7 @@ static void handle_src_event(Monitor *mon, Config *conf, const struct inotify_ev
     }
 
     if ((event->mask & (MASK_CHANGED | MASK_GONE)) != 0U) {
-        log_msg(&conf->opts, "  [src] %s/%s changed", conf->wg_src.path, conf->wg_src_name);
+        log_msg(&conf->opts, "[src] %s/%s changed", conf->wg_src.path, conf->wg_src_name);
         mon->need_src_save = true;
         mon->need_install = true;
     }
@@ -356,12 +356,12 @@ static void handle_sys_event(Monitor *mon, Config *conf, const struct inotify_ev
     }
 
     if ((event->mask & MASK_GONE) != 0U) {
-        log_msg(&conf->opts, "  [sysfs] Interface removed %s -> restore and exit", conf->iface.name);
+        log_msg(&conf->opts, "[sysfs] Interface removed %s -> restore and exit", conf->iface.name);
         mon->iface_present = false;
         mon->exit_now = true;
 
     } else if ((event->mask & MASK_NEW) != 0U && !mon->iface_present) {
-        log_msg(&conf->opts, "  [sysfs] Interface created %s", conf->iface.name);
+        log_msg(&conf->opts, "[sysfs] Interface created %s", conf->iface.name);
         mon->iface_present = true;
         mon->need_install = true;
     }
@@ -373,7 +373,7 @@ static void handle_sys_event(Monitor *mon, Config *conf, const struct inotify_ev
 static void handle_inotify_event(Monitor *mon, Config *conf, const struct inotify_event *event) {
 
     if ((event->mask & IN_Q_OVERFLOW) != 0U) {
-        log_msg(&conf->opts, " inotify queue overflow - resync");
+        log_msg(&conf->opts, "  ! inotify queue overflow - resync");
         mon->need_resync = true;
         return;
     }
@@ -387,7 +387,7 @@ static void handle_inotify_event(Monitor *mon, Config *conf, const struct inotif
 
     if (event->wd == mon->wd_etc) {
         if ((event->mask & IN_IGNORED) != 0U) {
-            log_msg(&conf->opts, " watch on %s removed - exit", conf->etc.path);
+            log_msg(&conf->opts, "  watch on %s removed - exit", conf->etc.path);
             mon->exit_now = true;
         } else if (event->len > 0) {
             handle_etc_event(mon, conf, event);
@@ -415,7 +415,7 @@ static int read_inotify(Monitor *mon, Config *conf) {
             if (errno == EAGAIN) {
                 return 0;
             }
-            log_msg(&conf->opts, " inotify read error: %s", errno_str(errno));
+            log_msg(&conf->opts, "  ! inotify read error: %s", errno_str(errno));
             return -1;
         }
 
@@ -484,12 +484,12 @@ static void handle_link_msg(Monitor *mon, Config *conf, const struct nlmsghdr *n
     }
 
     if (nlh->nlmsg_type == RTM_DELLINK) {
-        log_msg(&conf->opts, "  [netlink] Interface removed %s -> restore and exit", conf->iface.name);
+        log_msg(&conf->opts, "[netlink] Interface removed %s -> restore and exit", conf->iface.name);
         mon->iface_present = false;
         mon->exit_now = true;
 
     } else if (!mon->iface_present) {
-        log_msg(&conf->opts, "  [netlink] Interface created %s", conf->iface.name);
+        log_msg(&conf->opts, "[netlink] Interface created %s", conf->iface.name);
         mon->iface_present = true;
         mon->need_install = true;
     }
@@ -525,13 +525,13 @@ static int recv_netlink(Monitor *mon, Config *conf, char *buffer, size_t buf_siz
 
         case ENOBUFS:
             /* lost messages - recheck state */
-            log_msg(&conf->opts, " netlink overrun - resync");
+            log_msg(&conf->opts, "  ! netlink overrun - resync");
             mon->need_resync = true;
             *len = 0;
             return 1;
 
         default:
-            log_msg(&conf->opts, " netlink read error: %s", errno_str(errno));
+            log_msg(&conf->opts, "  ! netlink read error: %s", errno_str(errno));
             return -1;
     }
 }
@@ -561,7 +561,7 @@ static void read_signals(Monitor *mon, Config *conf) {
 
     while (read(mon->sigfd, &info, sizeof(info)) == (ssize_t)sizeof(info)) {
         const char *name = sigabbrev_np((int)info.ssi_signo);
-        log_msg(&conf->opts, "  [signal] received SIG%s -> restore and exit", name ? name : "?");
+        log_msg(&conf->opts, "[signal] received SIG%s -> restore and exit", name ? name : "?");
         mon->exit_now = true;
     }
 }
@@ -598,12 +598,12 @@ static void resync(Monitor *mon, Config *conf) {
 static int monitor_setup(Monitor *mon, Config *conf) {
 
     if (setup_signals(mon) != 0) {
-        log_msg(&conf->opts, " signal setup failed: %s", errno_str(errno));
+        log_msg(&conf->opts, "  * signal setup failed: %s", errno_str(errno));
         return -1;
     }
 
     if (setup_netlink(mon) != 0) {
-        log_msg(&conf->opts, " netlink setup failed: %s", errno_str(errno));
+        log_msg(&conf->opts, "  ! netlink setup failed: %s", errno_str(errno));
         return -1;
     }
 
@@ -613,7 +613,7 @@ static int monitor_setup(Monitor *mon, Config *conf) {
 
     mon->iface_present = iface_exists(conf);
     if (!mon->iface_present) {
-        log_msg(&conf->opts, " Interface %s not present", conf->iface.name);
+        log_msg(&conf->opts, "  ! Interface %s not present", conf->iface.name);
         mon->exit_now = true;
         return 0;
     }
@@ -629,7 +629,7 @@ static void monitor_wait(Monitor *mon, Config *conf, struct pollfd *pfds) {
     int ready = poll(pfds, POLL_NUM, poll_timeout(mon));
     if (ready < 0) {
         if (errno != EINTR) {
-            log_msg(&conf->opts, " poll error: %s", errno_str(errno));
+            log_msg(&conf->opts, "  ! poll error: %s", errno_str(errno));
             mon->error = true;
             mon->exit_now = true;
         }
@@ -638,7 +638,7 @@ static void monitor_wait(Monitor *mon, Config *conf, struct pollfd *pfds) {
 
     for (int i = 0; i < POLL_NUM; i++) {
         if (revents_has(&pfds[i], REVENTS_BAD)) {
-            log_msg(&conf->opts, " poll: error on fd %d", pfds[i].fd);
+            log_msg(&conf->opts, "  ! poll: error on fd %d", pfds[i].fd);
             mon->error = true;
             mon->exit_now = true;
         }
@@ -702,7 +702,7 @@ static void monitor_act(Monitor *mon, Config *conf) {
         }
 
         if (!etc_file_exists(conf, conf->wg.name)) {
-            log_msg(&conf->opts, "  [etc] %s gone -> restore and exit", conf->wg.name);
+            log_msg(&conf->opts, "[etc] %s gone -> restore and exit", conf->wg.name);
             mon->exit_now = true;
             return;
         }

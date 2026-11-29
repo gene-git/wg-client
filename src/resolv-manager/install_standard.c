@@ -28,7 +28,7 @@ static int handle_missing_saved(Config *conf) {
     }
 
     if (unlink_at_priv(conf->etc.fd, conf->resolv.name) != 0) {
-        log_msg(opts, "  error removing wireguard %s: %s", conf->resolv.name, errno_str(errno));
+        log_msg(opts, "  ! error removing wireguard %s: %s", conf->resolv.name, errno_str(errno));
         return -1;
     }
     log_msg(opts, "  Warning: no %s to restore - removed wireguard %s",
@@ -66,7 +66,7 @@ static void handle_displaced_on_restore(Config *conf) {
                     conf->resolv.name);
             return;
         }
-        log_msg(opts, "  error keeping newer %s: %s", conf->resolv.name, errno_str(errno));
+        log_msg(opts, "  ! error keeping newer %s: %s", conf->resolv.name, errno_str(errno));
     }
     (void)unlink_at_priv(conf->etc.fd, DISPLACED_STANDARD);
 }
@@ -83,11 +83,11 @@ int install_standard_resolv(Config *conf) {
     }
     Options *opts = &conf->opts;
 
-    log_msg(opts, "install_standard_resolv");
+    log_msg(opts, "  Begin install_standard_resolv");
 
     int is_link = is_symlink_at(conf->etc.fd, conf->save.name);
     if (is_link < 0) {
-        log_msg(opts, "  error checking %s: %s", conf->save.name, errno_str(errno));
+        log_msg(opts, "  ! error checking %s: %s", conf->save.name, errno_str(errno));
         return -1;
     }
 
@@ -143,12 +143,12 @@ int install_standard_resolv(Config *conf) {
             return handle_missing_saved(conf);
 
         case COPY_SKIPPED_TAG:
-            log_msg(opts, "  error: %s is a wireguard (tagged) file - not restoring", conf->save.name);
+            log_msg(opts, "  ! error: %s is a wireguard (tagged) file - not restoring", conf->save.name);
             return -1;
 
         case COPY_ERROR:
         default:
-            log_msg(opts, "  error copy %s to %s: %s", conf->save.name, conf->resolv.name, errno_str(errno));
+            log_msg(opts, "  ! error copy %s to %s: %s", conf->save.name, conf->resolv.name, errno_str(errno));
             return -1;
     }
 }
@@ -169,7 +169,7 @@ int save_standard_from(Config *conf, const char *src_name) {
 
     int is_link = is_symlink_at(conf->etc.fd, src_name);
     if (is_link < 0) {
-        log_msg(opts, "  error checking %s: %s", src_name, errno_str(errno));
+        log_msg(opts, "  ! error checking %s: %s", src_name, errno_str(errno));
         return -1;
     }
 
@@ -225,7 +225,7 @@ int save_standard_from(Config *conf, const char *src_name) {
 
         case COPY_ERROR:
         default:
-            log_msg(opts, "  error copy %s to %s: %s", src_name, conf->save.name, errno_str(errno));
+            log_msg(opts, "  ! error copy %s to %s: %s", src_name, conf->save.name, errno_str(errno));
             return -1;
     }
 }
@@ -238,6 +238,6 @@ int save_standard_resolv(Config *conf) {
     if (!conf) {
         return -1;
     }
-    log_msg(&conf->opts, "save_standard_resolv");
+    log_msg(&conf->opts, "  Saving standard resolv");
     return save_standard_from(conf, conf->resolv.name);
 }

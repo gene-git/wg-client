@@ -45,7 +45,7 @@ int save_wg_resolv(Config *conf) {
     }
     Options *opts = &conf->opts;
 
-    log_msg(opts, " Saving new wg resolv file from %s/%s", conf->wg_src.path, conf->wg_src_name);
+    log_msg(opts, "  Saving new wg resolv file from %s/%s", conf->wg_src.path, conf->wg_src_name);
 
     if (caps_raise() != 0) {
         return -1;
@@ -55,7 +55,7 @@ int save_wg_resolv(Config *conf) {
     (void)caps_lower();
 
     if (fd_dir < 0) {
-        log_msg(opts, "  error opening directory %s: %s", conf->wg_src.path, errno_str(saved_errno));
+        log_msg(opts, "  ! error opening directory %s: %s", conf->wg_src.path, errno_str(saved_errno));
         return -1;
     }
 
@@ -82,16 +82,16 @@ int save_wg_resolv(Config *conf) {
         CopyResult result = copy_file_at(&copy);
         switch (result) {
             case COPY_DONE:
-                log_msg(opts, " Saved %s", conf->wg.name);
+                log_msg(opts, "  Saved %s", conf->wg.name);
                 break;
 
             case COPY_NO_SOURCE:
-                log_msg(opts, "  error: %s/%s not found", conf->wg_src.path, conf->wg_src_name);
+                log_msg(opts, "  ! error: %s/%s not found", conf->wg_src.path, conf->wg_src_name);
                 status = -1;
                 break;
 
             case COPY_EMPTY_SOURCE:
-                log_msg(opts, "  error: %s/%s is empty", conf->wg_src.path, conf->wg_src_name);
+                log_msg(opts, "  ! error: %s/%s is empty", conf->wg_src.path, conf->wg_src_name);
                 status = -1;
                 break;
 
@@ -99,7 +99,7 @@ int save_wg_resolv(Config *conf) {
             case COPY_UNCHANGED:
             case COPY_ERROR:
             default:
-                log_msg(opts, "  error copy %s/%s to %s: %s", conf->wg_src.path, conf->wg_src_name,
+                log_msg(opts, "  ! error copy %s/%s to %s: %s", conf->wg_src.path, conf->wg_src_name,
                         conf->wg.name, errno_str(errno));
                 status = -1;
                 break;
@@ -144,7 +144,7 @@ int install_wg_resolv(Config *conf) {
     }
     Options *opts = &conf->opts;
 
-    log_msg(opts, "install_wg_resolv");
+    log_msg(opts, "  Begin install_wg_resolv");
 
     /*
      * Save resolv.conf -> resolv.conf.saved
@@ -195,11 +195,11 @@ int install_wg_resolv(Config *conf) {
             return 0;
 
         case COPY_SKIPPED_TAG:
-            log_msg(opts, "  error: %s is not tagged - not installed (re-save it with -f)", conf->wg.name);
+            log_msg(opts, "  ! error: %s is not tagged - not installed (re-save it with -f)", conf->wg.name);
             return -1;
 
         case COPY_NO_SOURCE:
-            log_msg(opts, "  error: %s not found", conf->wg.name);
+            log_msg(opts, "  ! error: %s not found", conf->wg.name);
             return -1;
 
         case COPY_UNCHANGED:
@@ -207,7 +207,7 @@ int install_wg_resolv(Config *conf) {
 
         case COPY_ERROR:
         default:
-            log_msg(opts, "  error copy %s to %s: %s", conf->wg.name, conf->resolv.name, errno_str(errno));
+            log_msg(opts, "  ! error copy %s to %s: %s", conf->wg.name, conf->resolv.name, errno_str(errno));
             return -1;
     }
 }

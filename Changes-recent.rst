@@ -1,6 +1,10 @@
 Recent Changes
 ==============
 
+**9.3.0**
+
+* Minor format changes in resolv-manager logs.
+
 **9.2.0**
 
 * Buglet: Avoid an extremely unlikely edge case in resolv-manager.
